@@ -560,3 +560,29 @@ class VllmMxfp8OnlineLinearMethod(Mxfp8OnlineLinearMethod):
         ori_shape = x.shape
         output = super().apply(layer, x.reshape(-1, ori_shape[-1]), bias)
         return output.reshape(*ori_shape[:-1], -1)
+
+    def apply_silu_and_mul(
+        self,
+        layer: torch.nn.Module,
+        gate_up: torch.Tensor,
+        bias: torch.Tensor | None = None,
+    ) -> torch.Tensor | None:
+        """``apply(layer, silu_and_mul(gate_up))`` with SwiGLU fused into the XPU activation quantizer.
+
+        Returns ``None`` when the fused path is unavailable; callers then run the unfused ops.
+        """
+        try:
+            from vllm.model_executor.kernels.linear.mxfp8.xpu import XPUMxFp8LinearKernel
+        except ImportError:
+            return None
+        if type(getattr(self, "kernel", None)) is not XPUMxFp8LinearKernel or getattr(layer, "is_bmm", False):
+            return None
+        from vllm_omni.quantization.xpu_silu_mul_mx_quant import fused_silu_mul_mx_quant
+
+        quantized = fused_silu_mul_mx_quant(gate_up.reshape(-1, gate_up.shape[-1]), "mxfp8")
+        if quantized is None:
+            return None
+        x_fp8, x_scale = quantized
+        # Same GEMM call as XPUMxFp8LinearKernel.apply_weights.
+        out = torch.ops._xpu_C.fp8_gemm(x_fp8, layer.weight.t(), gate_up.dtype, x_scale, layer.weight_scale.t(), bias)
+        return out.reshape(*gate_up.shape[:-1], -1)

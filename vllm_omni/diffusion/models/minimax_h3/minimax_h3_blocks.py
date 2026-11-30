@@ -40,6 +40,7 @@ from vllm_omni.diffusion.layers.indexed_modulation import (
 )
 from vllm_omni.diffusion.layers.norm import RMSNorm
 from vllm_omni.diffusion.layers.rope import RotaryEmbedding
+from vllm_omni.diffusion.layers.silu_and_mul_linear import row_parallel_silu_and_mul
 from vllm_omni.diffusion.offloader.module_residency import BoundedAllocatorCache, PinnedModuleStager
 
 from .adaln_cache import MiniMaxH3RuntimeAdalnCache
@@ -631,6 +632,10 @@ class MiniMaxH3MLP(nn.Module):
             hidden = fc1_swiglu(x, self.fc1.weight)
         else:
             hidden, _ = self.fc1(x)
+            # XPU MXFP4/MXFP8 fc2 quantizes silu(gate) * up straight from fc1's output.
+            out = row_parallel_silu_and_mul(self.fc2, hidden)
+            if out is not None:
+                return out
             hidden = self.act_fn(hidden)
         out, _ = self.fc2(hidden)
         return out
