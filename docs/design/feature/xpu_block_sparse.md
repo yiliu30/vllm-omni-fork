@@ -25,10 +25,10 @@ Pin the XPU provider explicitly. The kernel is `block_sparse_sdpa` from
 `FLASH_ATTN` exposes the FA4 adapter, which rejects non-CUDA platforms
 explicitly. Pinning a provider without a usable adapter fails during resolution;
 there is no fallback.
-The configuration snippet above is the matching recipe; a follow-up docs
-change adds it under `recipes/attention/`. The 256Q geometry changes selection
-granularity and still needs a quality gate; use `(64, 64)` for the native
-per-64Q geometry.
+The matching example is
+[recipes/attention/minimax-h3-xpu-block-sparse.json](../../../recipes/attention/minimax-h3-xpu-block-sparse.json).
+The 256Q geometry changes selection granularity and still needs a quality gate;
+use `(64, 64)` for the native per-64Q geometry.
 
 ## Execution contract
 

@@ -11,7 +11,8 @@ with native GQA routing and protected-prefix extensions. The shared adapter
 interface lets other providers consume the same selection; separate drafts cover
 [FlashInfer (#8336)](https://github.com/vllm-project/vllm-omni/pull/8336),
 [TRTLLM (#8337)](https://github.com/vllm-project/vllm-omni/pull/8337), and
-[cuDNN (#8338)](https://github.com/vllm-project/vllm-omni/pull/8338).
+[cuDNN (#8338)](https://github.com/vllm-project/vllm-omni/pull/8338). On Intel
+XPU, see [shared block-sparse attention on XPU](xpu_block_sparse.md).
 
 ## Installation
 
