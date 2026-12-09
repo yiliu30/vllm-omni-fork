@@ -19,6 +19,7 @@ For the internal selector, registry, and platform contract, see
 | Use FlashInfer trtllm-gen FMHA, Skip-Softmax, or TRTLLM SAGE quantization | [TRTLLM Attention](attention_backends/trtllm.md) |
 | Install and use SageAttention 2.2 or SageAttention3 | [SageAttention](attention_backends/sage.md) |
 | Use INT8 SPARGE top-k sparse attention on Intel XPU | [SPARGE Attention](attention_backends/sparge.md) |
+| Use shared block-sparse attention on Intel XPU | [XPU Block-Sparse Attention](../../design/feature/xpu_block_sparse.md) |
 | Match training or rollout kernels loaded from Hugging Face | [Hugging Face Hub Backends](attention_backends/huggingface_hub.md) |
 | Use block-sparse video attention on Ascend NPU | [RainFusion](attention_backends/rainfusion.md) |
 | Use FastVideo VSA with FastWan2.2-TI2V-5B or FastH3 MiniMax-H3 on CUDA | [FastVideo VSA](attention_backends/fastvideo_vsa.md) |
@@ -42,6 +43,11 @@ For the internal selector, registry, and platform contract, see
 | `RAINFUSION_ATTN` | Block sparse | MindIE-SD RainFusion video attention on Ascend NPU | [RainFusion](attention_backends/rainfusion.md) |
 | `FASTVIDEO_VSA` | Block sparse | FastVideo variable sparse self-attention for FastWan2.2-TI2V-5B and FastH3 MiniMax-H3 on CUDA | [FastVideo VSA](attention_backends/fastvideo_vsa.md) |
 | `VDNH3_ATTN` | Hybrid window | Frame-window softmax of VDN-H3 hybrid attention; the model adds the linear branch | [VDN-H3 Hybrid Attention](attention_backends/vdnh3_attn.md) |
+
+The `block_sparse` method pairs the shared block selector with a provider. On
+Intel XPU the provider is `TORCH_SDPA`; see
+[Shared Block-Sparse Attention on XPU](../../design/feature/xpu_block_sparse.md)
+and the [MiniMax-H3 recipe](../../../recipes/attention/minimax-h3-xpu-block-sparse.json).
 
 ## Configuration
 

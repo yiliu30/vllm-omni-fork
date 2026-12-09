@@ -76,6 +76,7 @@ The design contracts separate selection mechanics from backend algorithms:
 
 - [Attention Backend Selection](feature/attention_backend_selection.md)
 - [Attention Execution Contract PoC](feature/attention_execution_contract_poc.md)
+- [Shared Block-Sparse Attention on XPU](feature/xpu_block_sparse.md)
 - [Skip-Softmax](feature/skip_softmax.md)
 
 #### CPU offloading

@@ -441,6 +441,36 @@ and
 [SAGE quantization](https://github.com/vllm-project/vllm-omni/blob/main/docs/user_guide/diffusion/attention_backends/trtllm.md#sage-quantization)
 in the TRTLLM attention guide.
 
+#### Intel XPU block-sparse attention
+
+On Intel XPU (validated on Arc Pro B70), `auto-round-lib >= 0.17.0` provides the
+native-precision `block_sparse_sdpa` executor for the shared block selector.
+The selector stays authoritative and the kernel runs no top-k of its own; pin
+the provider explicitly:
+
+```bash
+--diffusion-attention-config '{
+  "default": {"backend": "FLASH_ATTN"},
+  "per_role": {
+    "minimax_h3.dit": {
+      "name": "block_sparse",
+      "config": {
+        "block_size": [256, 64],
+        "selection": {"name": "block_topk", "config": {"target_sparsity": 0.5}},
+        "backend": {"require": "TORCH_SDPA", "implementation": "auto"}
+      }
+    }
+  }
+}'
+```
+
+The token refiner stays dense. `(256, 64)` is the performance mode on B70
+(about 1.6x op-level attention at 70k tokens) and needs a quality check.
+`(64, 64)` keeps H3's native per-64Q selection geometry but is roughly tied
+with dense attention at that shape.
+See [`recipes/attention/minimax-h3-xpu-block-sparse.json`](../attention/minimax-h3-xpu-block-sparse.json)
+and the [XPU block-sparse design](../../docs/design/feature/xpu_block_sparse.md).
+
 ### Text encoder tensor parallelism
 
 The Qwen3-VL text encoder (~51.5 GB in BF16 for the retained 50 layers) is by
